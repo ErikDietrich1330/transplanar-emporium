@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<BaseLayout title="Transplanar Emporium">
+  <div class="wrapper stack" style="--stack-space: 2.5rem; padding-block: 2.5rem;">
+    <section class="stack">
+      <h1>Transplanar Emporium</h1>
+      <p>Original tabletop RPGs and games, in progress and in print.</p>
+    </section>
+
+    <section class="card-grid">
+      {
+        projects.map((project, index) => (
+          <a class="project-card" href={`/projects/${project.slug}/`}>
+            <Image
+              src={project.data.heroImage}
+              alt={project.data.title}
+              width={480}
+              height={270}
+              loading={index === 0 ? 'eager' : 'lazy'}
+              fetchpriority={index === 0 ? 'high' : undefined}
+            />
+            <div class="project-card-body">
+              <h2>{project.data.title}</h2>
+              <p>{project.data.blurb}</p>
+              <p class="status">{project.data.status}</p>
+            </div>
+          </a>
+        )
+        )
+      }
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .project-card {
+    display: block;
+    border: var(--border-style);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--bg-elevated);
+  }
+
+  .project-card img {
+    width: 100%;
+  }
+
+  .project-card-body {
+    padding: 1rem;
+  }
+
+  .project-card h2 {
+    margin: 0 0 0.5rem;
+    font-size: var(--step-1);
+  }
+
+  .project-card p {
+    margin: 0 0 0.5rem;
+    color: var(--ink-muted);
+  }
+
+  .status {
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-secondary) !important;
+  }
+</style>

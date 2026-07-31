@@ -1,0 +1,74 @@
+---
+import '../styles/global.css';
+import '../styles/themes/neutral.css';
+
+interface Props {
+  title: string;
+  theme?: string;
+}
+
+const { title, theme = 'neutral' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme={theme}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header>
+      <nav class="wrapper">
+        <a href="/">Transplanar Emporium</a>
+      </nav>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrapper">
+        <p>&copy; {new Date().getFullYear()} Transplanar Emporium</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    padding: 0.5rem 1rem;
+    z-index: 10;
+  }
+
+  .skip-link:focus {
+    left: 0;
+  }
+
+  header {
+    border-bottom: var(--border-style);
+  }
+
+  header nav {
+    padding-block: 1rem;
+  }
+
+  header a {
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+
+  footer {
+    border-top: var(--border-style);
+    margin-top: 3rem;
+    padding-block: 1.5rem;
+    color: var(--ink-muted);
+    font-size: var(--step--1);
+  }
+</style>

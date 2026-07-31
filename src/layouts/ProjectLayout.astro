@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { title, blurb, theme, heroImage, status, kickstarterUrl, itchUrl, gallery } = project.data;
+const { Content } = await project.render();
+---
+
+<BaseLayout title={title} theme={theme}>
+  <article class="wrapper stack" style="--stack-space: 2rem; padding-block: 2.5rem;">
+    <Image
+      src={heroImage}
+      alt={title}
+      width={1200}
+      height={675}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="stack">
+      <h1>{title}</h1>
+      <p class="blurb">{blurb}</p>
+      <p class="status">{status}</p>
+      {
+        (kickstarterUrl || itchUrl) && (
+          <p class="links">
+            {kickstarterUrl && <a href={kickstarterUrl}>Back on Kickstarter</a>}
+            {itchUrl && <a href={itchUrl}>Download on itch.io</a>}
+          </p>
+        )
+      }
+    </div>
+    <div class="prose">
+      <Content />
+    </div>
+    {
+      gallery && gallery.length > 0 && (
+        <div class="gallery">
+          {gallery.map((img) => (
+            <Image src={img} alt="" width={640} height={360} />
+          ))}
+        </div>
+      )
+    }
+  </article>
+</BaseLayout>
+
+<style>
+  .status {
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent-secondary);
+  }
+
+  .links a {
+    margin-right: 1rem;
+  }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+    gap: 1rem;
+  }
+</style>
