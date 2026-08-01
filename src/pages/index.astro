@@ -8,7 +8,10 @@ const projects = (await getCollection('projects')).sort(
 );
 ---
 
-<BaseLayout title="Transplanar Emporium">
+<BaseLayout
+  title="Transplanar Emporium"
+  description="Original tabletop RPGs and games — in development, crowdfunding, and released."
+>
   <div class="wrapper stack" style="--stack-space: 2.5rem; padding-block: 2.5rem;">
     <section class="stack">
       <h1>Transplanar Emporium</h1>
@@ -21,7 +24,7 @@ const projects = (await getCollection('projects')).sort(
           <a class="project-card" href={`/projects/${project.slug}/`}>
             <Image
               src={project.data.heroImage}
-              alt={project.data.title}
+              alt={project.data.heroImageAlt}
               width={480}
               height={270}
               loading={index === 0 ? 'eager' : 'lazy'}
@@ -73,6 +76,5 @@ const projects = (await getCollection('projects')).sort(
     font-size: var(--step--1);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--accent-secondary) !important;
   }
 </style>

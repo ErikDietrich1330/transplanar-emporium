@@ -4,10 +4,11 @@ import '../styles/themes/neutral.css';
 
 interface Props {
   title: string;
+  description: string;
   theme?: string;
 }
 
-const { title, theme = 'neutral' } = Astro.props;
+const { title, description, theme = 'neutral' } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -17,7 +18,10 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
+    {/* [PLACEHOLDER] swap for a real favicon, then remove this comment and the -placeholder file */}
+    <link rel="icon" href="/favicon-placeholder.svg" type="image/svg+xml" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
