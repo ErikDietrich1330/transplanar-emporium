@@ -3,8 +3,8 @@ title: "Magus Non Gratus"
 blurb: "Mages studied the arcane to unlock secrets of the universe... and gain power over anyone they deemed unworthy. But they became architects of their own destruction."
 description: "Magus Non Gratus TTRPG"
 theme: "neutral"
-heroImage: "./images/project-b-hero-placeholder.svg"
-heroImageAlt: "[PLACEHOLDER] hero image for Project MNG"
+heroImage: "./images/MNG-Logo.png"
+heroImageAlt: "Magus Non Gratus Logo"
 status: "in-development"
 order: 1
 ---

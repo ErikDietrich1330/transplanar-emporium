@@ -3,8 +3,8 @@ title: "Escape from RIA"
 blurb: "Save your tribe from destruction by activating the remaining arcane technologies to escape through a fragile portal to a new land. But you must hurry: not all can be saved, as it is unlikely the crumbling relics will work more than once."
 description: "Escape from RIA: A game of survival."
 theme: "neutral"
-heroImage: "./images/project-a-hero-placeholder.svg"
-heroImageAlt: "[PLACEHOLDER] hero image for Project RIA"
+heroImage: "./images/RIA-logo-waterstained.png"
+heroImageAlt: "Waterstained RIA logo"
 status: "in-development"
 order: 2
 ---
