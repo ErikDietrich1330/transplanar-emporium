@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import MonotileBackground from '../components/MonotileBackground.astro';
 
 const projects = (await getCollection('projects')).sort(
   (a, b) => a.data.order - b.data.order
@@ -9,13 +10,20 @@ const projects = (await getCollection('projects')).sort(
 ---
 
 <BaseLayout
-  title="Transplanar Emporium"
-  description="Wherever you go, there we are; Ergo, we're out everywhere. Ha!"
+  title="transplanar emporium"
+  description="We've got what you're looking for here somewhere."
 >
-  <div class="wrapper stack" style="--stack-space: 2.5rem; padding-block: 2.5rem;">
-    <section class="stack">
-      <h1>Transplanar Emporium</h1>
-      <p>We've got what you're looking for here somewhere.</p>
+  <MonotileBackground 
+    slot="background" 
+    holdSeconds={0.1}
+    fadeSeconds={8}
+    fadeCurve="cubic-bezier(0.5, 0.4, 0.4, 0.5)"
+
+  />
+  <div class="wrapper stack" style="--stack-space: 1rem; padding-block: 1rem;">
+    <section class="stack intro">
+      <h3>We're glad to have found you</h3>
+      <p>We have collected an electic selection from across the Planes. Peruse our wares at your leisure.</p>
     </section>
 
     <section class="card-grid">
@@ -26,7 +34,7 @@ const projects = (await getCollection('projects')).sort(
               src={project.data.heroImage}
               alt={project.data.heroImageAlt}
               width={480}
-              height={270}
+              height={320}
               loading={index === 0 ? 'eager' : 'lazy'}
               fetchpriority={index === 0 ? 'high' : undefined}
             />
@@ -44,6 +52,25 @@ const projects = (await getCollection('projects')).sort(
 </BaseLayout>
 
 <style>
+  .intro h3 {
+    color: #fef5eb;
+  font-weight: 700;
+  text-shadow:
+    -1px -1px 0 #000,  1px -1px 0 #000,
+    -1px  1px 0 #000,  1px  1px 0 #000,
+     0   -1px 0 #000,  0    1px 0 #000,
+    -1px  0   0 #000,  1px  0   0 #000;
+  }
+  .intro p {
+  color: #fac489;
+  font-weight: 500;
+  text-shadow:
+    -1px -1px 0 #000,  1px -1px 0 #000,
+    -1px  1px 0 #000,  1px  1px 0 #000,
+     0   -1px 0 #000,  0    1px 0 #000,
+    -1px  0   0 #000,  1px  0   0 #000;
+  }
+  
   .project-card {
     display: block;
     border: var(--border-style);
@@ -55,7 +82,12 @@ const projects = (await getCollection('projects')).sort(
   }
 
   .project-card img {
+    display: block;
     width: 100%;
+    height: auto;
+    aspect-ratio: 3/2;
+    object-fit: contain;
+    background: var(--bg);
   }
 
   .project-card-body {
@@ -77,4 +109,9 @@ const projects = (await getCollection('projects')).sort(
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
+
+  :global(html),
+  :global(body) {
+  background: #242424;
+}
 </style>

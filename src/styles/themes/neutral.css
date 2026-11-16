@@ -1,8 +1,8 @@
 /* Neutral base theme — used by the homepage shell and any project without
    its own theme yet. Restrained on purpose: the frame, not the art. */
 [data-theme="neutral"] {
-  --bg: #fafaf9;
-  --bg-elevated: #ffffff;
+  --bg: #74706b33;
+  --bg-elevated: #fbdeb8d0;
   --ink: #1c1c1b;
   --ink-muted: #5c5c59;
 

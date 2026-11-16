@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
+import MonotileBackground from '../components/MonotileBackground.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -21,9 +22,14 @@ const {
   gallery,
 } = project.data;
 const { Content } = await project.render();
+
+// Per-project backgrounds, chosen by the project's theme. Add an entry here when a
+// project gets its own background; projects without one keep the plain theme background.
+const monotileThemes: string[] = []; // e.g. ['continent'] to give that project the monotile background
 ---
 
 <BaseLayout title={title} description={description} theme={theme}>
+  {theme && monotileThemes.includes(theme) && <MonotileBackground slot="background" />}
   <article class="wrapper stack" style="--stack-space: 2rem; padding-block: 2.5rem;">
     <Image
       src={heroImage}

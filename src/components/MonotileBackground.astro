@@ -1,0 +1,202 @@
+---
+// Monotile logo background (a Spectre tiling with a logo on every tile). Use it through
+// BaseLayout's "background" slot:
+//   <BaseLayout ...><MonotileBackground slot="background" /> ...page content... </BaseLayout>
+// BaseLayout keeps its header, main and footer above it.
+//
+// Props:
+//   logoColor    - fill colour for every logo copy (default #e1790a)
+//   logoScale    - logo size, as a fraction of the largest size the spacing checks allow
+//                  (default 0.9; see logo-fit.js). Lower it if logos touch, raise it if they
+//                  look too small.
+//   pxPerTile    - one tile across for every this many pixels of width (default 180)
+//   seed         - first pattern's seed; leave out for a random one (?seed= also works)
+//   keepLogoColors - keep the logo file's own colours instead of using logoColor
+//   cycle        - crossfade to a new random pattern every holdSeconds (default true)
+//   holdSeconds  - how long each pattern stays before the next fades in (default 15)
+//   fadeSeconds  - how long each crossfade takes (default 3)
+//   fadeCurve    - CSS timing function for the fade (default inverse S-curve)
+//   glow         - draw the blurred inset glow over each logo (default true)
+//   glowBlur     - blur amount, as a fraction of the logo's width (default 0.08)
+//   glowColor    - colour of the glow (default #ffe14d)
+//   glowInsetAsDrawn - true: keep the inset's position and size relative to the logo exactly
+//                  as drawn (both files from the same design document). false: centre it and
+//                  use the three settings below (default false)
+//   glowInsetScale - size of the inset as a fraction of the logo's size (default 0.95)
+//   glowInsetX   - move the inset right (+) or left (-), as a fraction of the logo's width (default 0)
+//   glowInsetY   - move the inset down (+) or up (-), as a fraction of the logo's height (default 0)
+// The logo itself is read from src/content/projects/images/T-E-Logo.svg, and the glow's
+// inset shape from T-E-Logo-inset.svg in the same folder. Neither file's position on its
+// canvas matters: the logo is placed by measuring it (logo-fit.js), and the inset relative
+// to the logo (glow.js).
+
+import logoSvg from '../content/projects/images/T-E-Logo.svg?raw';
+import insetSvg from '../content/projects/images/T-E-Logo-inset.svg?raw';
+
+interface Props {
+  logoColor?: string;
+  logoScale?: number;
+  pxPerTile?: number;
+  seed?: number;
+  keepLogoColors?: boolean;
+  cycle?: boolean;
+  holdSeconds?: number;
+  fadeSeconds?: number;
+  fadeCurve?: string;
+  glow?: boolean;
+  glowBlur?: number;
+  glowColor?: string;
+  glowInsetAsDrawn?: boolean;
+  glowInsetScale?: number;
+  glowInsetX?: number;
+  glowInsetY?: number;
+}
+const {
+  logoColor = '#e1790a',
+  logoScale = 0.9,
+  pxPerTile = 180,
+  seed,
+  keepLogoColors = false,
+  cycle = true,
+  holdSeconds = 0.1,
+  fadeSeconds = 8,
+  fadeCurve = 'cubic-bezier(0.5, 0.4, 0.4, 0.5)',
+  glow = true,
+  glowBlur = 0.02,
+  glowColor = '#ffe14de5',
+  glowInsetAsDrawn = false,
+  glowInsetScale = 0.90,
+  glowInsetX = 0.04,
+  glowInsetY = -0.02,
+} = Astro.props;
+
+// Get an SVG file's contents (everything inside its <svg> tag) at build time, with editor
+// clutter removed. Unless keepColors is set, its own fill/stroke colours are removed too.
+function svgInner(src: string, keepColors = false) {
+  let inner = src
+    .replace(/<\?xml[\s\S]*?\?>/g, '')
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<metadata[\s\S]*?<\/metadata>/g, '')
+    .replace(/^[\s\S]*?<svg\b[^>]*>/, '')
+    .replace(/<\/svg>\s*$/, '')
+    // Undo the export's cropping, so the artwork sits in the design document's own
+    // coordinates however the file was cropped: drop the crop rectangle and the first
+    // group's shift. (Every file from the same document then lines up.)
+    .replace(/<clipPath[\s\S]*?<\/clipPath>/g, '')
+    .replace(/\sclip-path="[^"]*"/g, '')
+    .replace(/(<g\b[^>]*?)\s+transform="translate\([^)]*\)"/, '$1');
+  if (!keepColors) {
+    inner = inner
+      .replace(/\s(fill|stroke)="(?!none)[^"]*"/g, '')
+      .replace(/\s(stroke-width|stroke-miterlimit)="[^"]*"/g, '');
+  }
+  return inner;
+}
+const logoInner = svgInner(logoSvg, keepLogoColors); // the logo as drawn
+const logoShape = svgInner(logoSvg);                  // the logo's shape, for trimming the glow
+const insetInner = svgInner(insetSvg);                // the glow's inset shape
+---
+<div
+  class="monotile-bg"
+  aria-hidden="true"
+  data-logo-scale={logoScale}
+  data-px-per-tile={pxPerTile}
+  data-seed={seed}
+  data-cycle={cycle ? '1' : '0'}
+  data-hold-ms={Math.round(holdSeconds * 1000)}
+  data-fade-ms={Math.round(fadeSeconds * 1000)}
+  data-fade-curve={fadeCurve}
+  data-glow={glow ? '1' : '0'}
+  data-glow-blur={glowBlur}
+  data-glow-color={glowColor}
+  data-glow-inset-as-drawn={glowInsetAsDrawn ? '1' : '0'}
+  data-glow-inset-scale={glowInsetScale}
+  data-glow-inset-x={glowInsetX}
+  data-glow-inset-y={glowInsetY}
+>
+  <svg class="monotile-defs" xmlns="http://www.w3.org/2000/svg" width="0" height="0">
+    <defs>
+      <!-- The logo definition that every logo copy on the page points to. It is drawn in tile
+           units (1 = one tile edge). logo-fit.js measures the artwork and sets the transform on
+           .monotile-logo-place, so the artwork's own position and size in its file don't matter. -->
+      <!-- Trims the glow to the logo's shape, so the blur never spills past its edge. -->
+      <mask id="monotile-logo-mask">
+        <g fill="#fff" set:html={logoShape} />
+      </mask>
+      <g id="monotile-logo">
+        <g class="monotile-logo-place">
+          <g fill={logoColor} set:html={logoInner} />
+          {/* The glow image: filled in, and sized to the logo, by glow.js. */}
+          {glow && <image class="monotile-glow" preserveAspectRatio="none" mask="url(#monotile-logo-mask)" />}
+        </g>
+      </g>
+    </defs>
+  </svg>
+<!-- Copies of the logo's shape and the glow's inset shape, kept in the page but invisible,
+       for measuring: logo-fit.js uses the logo to place it, glow.js uses both to place the
+       glow. The <svg> has no viewBox, so coordinates inside it are the artwork's own. -->
+  <svg class="monotile-measure" xmlns="http://www.w3.org/2000/svg" width="0" height="0">
+    <g class="monotile-measure-logo" set:html={logoShape} />
+    {glow && <g class="monotile-measure-inset" set:html={insetInner} />}
+  </svg>
+  <!-- Two pattern layers: one showing, one being prepared; they crossfade. -->
+  <svg class="monotile-layer" xmlns="http://www.w3.org/2000/svg"><g></g></svg>
+  <!-- yes, this second one is needed. -->
+  <svg class="monotile-layer" xmlns="http://www.w3.org/2000/svg"><g></g></svg>
+</div>
+
+<style>
+  .monotile-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    max-height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .monotile-defs {
+    position: absolute;
+  }
+  .monotile-measure {
+    position: absolute;
+    visibility: hidden;
+  }
+  .monotile-layer {
+    opacity: 0;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    will-change: opacity;
+  }
+</style>
+
+<script>
+  import { initMonotileBackground } from '../scripts/spectre/background.js';
+  import { fitMonotileLogo } from '../scripts/spectre/logo-fit.js';
+  import { initMonotileGlow } from '../scripts/spectre/glow.js';
+  document.querySelectorAll<HTMLElement>('.monotile-bg').forEach((el) => {
+    const d = el.dataset;
+    const seed = d.seed ?? new URLSearchParams(location.search).get('seed');
+    // Place the logo first: the glow measures the logo's on-screen size.
+    fitMonotileLogo(el, { logoScale: Number(d.logoScale) });
+    initMonotileBackground(el, {
+      pxPerTile: Number(d.pxPerTile),
+      seed: seed == null || seed === '' ? undefined : parseInt(seed, 10) >>> 0,
+      cycle: d.cycle === '1',
+      holdMs: Number(d.holdMs),
+      fadeMs: Number(d.fadeMs),
+      easing: d.fadeCurve,
+    });
+    if (d.glow === '1') initMonotileGlow(el, {
+      blur: Number(d.glowBlur),
+      color: d.glowColor,
+      insetAsDrawn: d.glowInsetAsDrawn === '1',
+      insetScale: Number(d.glowInsetScale),
+      insetX: Number(d.glowInsetX),
+      insetY: Number(d.glowInsetY),
+    });
+  });
+</script>
