@@ -15,18 +15,47 @@
 //     and scales into place.
 import { ANCHOR, LOGO_R } from './background.js';
 
-// Points along every shape in `g`, in the artwork's coordinates. Shapes are sampled densely
-// along their outlines, which is accurate enough for fitting a circle.
+// Points around the edge of everything drawn in `g`, in the artwork's coordinates.
+// Rather than tracing each shape (slow for detailed artwork), it draws the shapes once onto a
+// small off-screen canvas and collects the corners of every pixel on the edge of the drawing.
+// That takes a few milliseconds however complex the logo is, and is accurate to within about
+// one pixel of a 512-pixel drawing (0.2%), always erring slightly large, never small.
 function outlinePoints(g) {
+  const SIZE = 512;
+  const bb = g.getBBox();
+  const k = SIZE / Math.max(bb.width, bb.height);
+  const W = Math.ceil(bb.width * k) + 4, H = Math.ceil(bb.height * k) + 4;   // +2 px margin each side
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  // Artwork coordinates -> canvas pixels: shift the bounding box to the corner, scale, add margin.
+  const toCanvas = new DOMMatrix([k, 0, 0, k, 2 - bb.x * k, 2 - bb.y * k]);
   const pts = [];
   for (const el of g.querySelectorAll('path, polygon, polyline, rect, circle, ellipse, line')) {
-    const len = el.getTotalLength();
-    if (!len) continue;
     const m = el.getCTM();                      // includes any transforms from its groups
-    const n = 2000;
-    for (let i = 0; i <= n; i++) {
-      const p = el.getPointAtLength((len * i) / n);
-      pts.push(m ? [m.a * p.x + m.c * p.y + m.e, m.b * p.x + m.d * p.y + m.f] : [p.x, p.y]);
+    const ctm = m ? new DOMMatrix([m.a, m.b, m.c, m.d, m.e, m.f]) : new DOMMatrix();
+    if (el.tagName.toLowerCase() === 'path') {
+      const shape = new Path2D();
+      shape.addPath(new Path2D(el.getAttribute('d')), toCanvas.multiply(ctm));
+      ctx.fill(shape);
+    } else {
+      // Simple shapes (rarely used by exports): a light trace of their outline is enough.
+      const len = el.getTotalLength();
+      for (let i = 0; len && i <= 200; i++) {
+        const p = el.getPointAtLength((len * i) / 200);
+        pts.push([ctm.a * p.x + ctm.c * p.y + ctm.e, ctm.b * p.x + ctm.d * p.y + ctm.f]);
+      }
+    }
+  }
+  // Every filled pixel that touches an empty one is on the edge: keep its four corners,
+  // converted back to artwork coordinates.
+  const a = ctx.getImageData(0, 0, W, H).data;
+  const filled = (x, y) => x >= 0 && y >= 0 && x < W && y < H && a[4 * (y * W + x) + 3] > 0;
+  const back = (x, y) => [(x - 2) / k + bb.x, (y - 2) / k + bb.y];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!filled(x, y)) continue;
+      if (filled(x - 1, y) && filled(x + 1, y) && filled(x, y - 1) && filled(x, y + 1)) continue;
+      pts.push(back(x, y), back(x + 1, y), back(x, y + 1), back(x + 1, y + 1));
     }
   }
   return pts;
