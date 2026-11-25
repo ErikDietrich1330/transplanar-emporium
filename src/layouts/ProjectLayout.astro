@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import MonotileBackground from '../components/MonotileBackground.astro';
+import TriangleBackground from '../components/TriangleBackground.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
@@ -11,11 +12,14 @@ interface Props {
 const { project } = Astro.props;
 const {
   title,
+  titleLower,
   blurb,
   description,
   theme,
   heroImage,
   heroImageAlt,
+  backdropImage,
+  icon,
   status,
   kickstarterUrl,
   itchUrl,
@@ -26,34 +30,44 @@ const { Content } = await project.render();
 // Per-project backgrounds, chosen by the project's theme. Add an entry here when a
 // project gets its own background; projects without one keep the plain theme background.
 const monotileThemes: string[] = []; // e.g. ['continent'] to give that project the monotile background
+const triangleThemes: string[] = ['escape-from-ria']; // [PLACEHOLDER] the board game's theme name
 ---
 
-<BaseLayout title={title} description={description} theme={theme}>
+<BaseLayout 
+  title={title} 
+  titleLower={titleLower}
+  description={description} 
+  theme={theme}
+  crumbs={[{ href: `/projects/${project.slug}/`, label: titleLower, icon }]}
+>
   {theme && monotileThemes.includes(theme) && <MonotileBackground slot="background" />}
-  <article class="wrapper stack" style="--stack-space: 2rem; padding-block: 2.5rem;">
-    <Image
-      src={heroImage}
-      alt={heroImageAlt}
-      width={1200}
-      height={675}
-      loading="eager"
-      fetchpriority="high"
-    />
-    <div class="stack">
-      <h1>{title}</h1>
-      <p class="blurb">{blurb}</p>
-      <p class="status">{status}</p>
-      {
-        (kickstarterUrl || itchUrl) && (
-          <p class="links">
-            {kickstarterUrl && <a href={kickstarterUrl}>Back on Kickstarter</a>}
-            {itchUrl && <a href={itchUrl}>Download on itch.io</a>}
-          </p>
-        )
-      }
+  {theme && triangleThemes.includes(theme) && <TriangleBackground slot="background" />}
+  {backdropImage && (
+    <div class="project-backdrop" slot="background" aria-hidden="true">
+      <Image src={backdropImage} alt="" loading="eager" />
     </div>
-    <div class="prose">
-      <Content />
+  )}
+  <article 
+    class:list={['wrapper', 'stack', { 'has-backdrop': backdropImage }]}
+    style="--stack-space: 2rem; padding-block: 2.5rem;"
+    >
+    <div class="content-card stack" style="--stack-space: 2rem;">
+      <div class="stack">
+        <h1>{title}</h1>
+        <p class="blurb">{blurb}</p>
+        <p class="status">{status}</p>
+        {
+          (kickstarterUrl || itchUrl) && (
+            <p class="links">
+              {kickstarterUrl && <a href={kickstarterUrl}>Back on Kickstarter</a>}
+              {itchUrl && <a href={itchUrl}>Download on itch.io</a>}
+            </p>
+          )
+        }
+      </div>
+      <div class="prose">
+        <Content />
+      </div>
     </div>
     {
       gallery && gallery.length > 0 && (
@@ -84,4 +98,27 @@ const monotileThemes: string[] = []; // e.g. ['continent'] to give that project 
     grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
     gap: 1rem;
   }
+  /* The project's backdrop image: fixed to the window, above the background, below the
+     card. It's centered and as large as fits inside a margin, keeping its proportions. */
+  .project-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .project-backdrop :global(img) {
+    position: absolute;
+    inset: 5vmin;                    /* margin from the window's edges */
+    width: calc(100% - 10vmin);
+    height: calc(100% - 10vmin);
+    object-fit: contain;             /* fit inside, keeping proportions */
+  }
+
+  /* Room to scroll the card fully past the backdrop image, so it can be seen unobstructed
+     at the bottom of the page. 100dvh = one full window height. */
+  .has-backdrop {
+    margin-bottom: 100dvh;
+  }
+
 </style>

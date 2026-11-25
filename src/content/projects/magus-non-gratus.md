@@ -1,5 +1,6 @@
 ---
 title: "Magus Non Gratus"
+titleLower: "magus non gratus"
 blurb: "Mages studied the arcane to unlock secrets of the universe... and gain power over anyone they deemed unworthy. But they became architects of their own destruction."
 description: "Magus Non Gratus TTRPG"
 theme: "neutral"

@@ -77,8 +77,8 @@ const projects = (await getCollection('projects')).sort(
     border-radius: var(--radius);
     overflow: hidden;
     text-decoration: none;
-    color: var(--ink);
-    background: var(--bg-elevated);
+    color: var(--card-ink, var(--ink));
+    background: var(--card-bg, var(--bg-elevated));
   }
 
   .project-card img {

@@ -1,11 +1,14 @@
 ---
 title: "Escape from RIA"
+titleLower: "escape from ria"
 blurb: "Save your tribe from destruction by activating the remaining arcane technologies to escape through a fragile portal to a new land. But you must hurry: not all can be saved, as it is unlikely the crumbling relics will work more than once."
+status: "in-development"
 description: "Escape from RIA: A game of survival."
-theme: "neutral"
+theme: "escape-from-ria"
 heroImage: "./images/RIA-logo-waterstained.png"
 heroImageAlt: "Waterstained RIA logo"
-status: "in-development"
+backdropImage: "./images/RIA-logo-hollow.png"
+icon: "./images/RIA-logo-small.png"
 order: 2
 ---
 
@@ -19,10 +22,10 @@ RIA is a synthetic continent built eons ago with technology that is now lost. Fo
 *have led to our present vulnerability*
 
 > *Now*\
-*Our society broken and our power squandred*\
+*Our society broken and our power squandered*\
 *We must find a way to flee the destruction*\
 *We ourselves have set in motion*\
-*Due to our neglect and arrogance*
+*Due to our neglect and hubris*
 
 *Oh Mothers, Oh Fathers, Our Parents!*\
 *What can we offer except blame and outrage?*
@@ -35,7 +38,7 @@ RIA is a synthetic continent built eons ago with technology that is now lost. Fo
 
 > *Others suggest a darker curse:*\
 *That we now must pay our dues to the Earth itself*\
-*For the technological blasphemy our race dared to forge ages ago*
+*For the technological blasphemy we dared to forge ages ago*
 
 *Terror and anarchy have eclipsed moral dissertation*\
 *As kin may yet sacrifice kin to delay the rising water*

@@ -70,3 +70,14 @@ button:focus-visible {
   grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
   gap: 1.5rem;
 }
+
+/* A card behind page text, so it stays readable whatever the background is doing.
+   Colors come from the theme: --card-bg and --card-ink. A theme that doesn't set them
+   gets the standard raised-surface colors instead (the part after the comma). */
+.content-card {
+  background: var(--card-bg, var(--bg-elevated));
+  color: var(--card-ink, var(--ink));
+  border: var(--border-style);
+  border-radius: var(--radius);
+  padding: clamp(1rem, 3vw, 2rem); /* tighter on phones, roomier on wide screens */
+}

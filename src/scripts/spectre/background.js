@@ -206,17 +206,38 @@ export function initMonotileBackground(root, opts = {}) {
       prepareNext(); schedule();
     }, o.fadeMs + 50);
   }
-  function schedule() { clearTimeout(timer); if (o.cycle) timer = setTimeout(swap, o.holdMs); }
+  function schedule() { clearTimeout(timer); if (o.cycle && !fadingIn) timer = setTimeout(swap, o.holdMs); }
 
-  function start() {
+  // Start (or restart) the background. With fadeIn (on page load), the first pattern fades in
+  // from the plain page background, and the second pattern isn't built until that fade has
+  // finished, so loading the page only has to draw one layer of logos. Without fadeIn (after
+  // a resize, for example) the first pattern appears straight away.
+  let fadingIn = false;
+  function start(fadeIn = false) {
     seq++; clearTimeout(timer); fading = false;
+    const fade = fadeIn && !reduceMotion.matches;
+    // Set the starting opacities with transitions off, so nothing fades unless meant to.
+    for (const s of svgs) s.style.transition = 'none';
+    svgs[0].style.opacity = fade ? '0' : '1'; svgs[1].style.opacity = '0'; svgs[1].querySelector('g').replaceChildren();
+    void root.offsetWidth;
     for (const s of svgs) s.style.transition = `opacity ${o.fadeMs}ms ${o.easing}`;
     sizeSvgs();
     front = 0; layers = [make(0, opts.seed ?? newSeed()), null];
     stats.lastBuildMs = layers[0].renderTo(wantDepth());
-    svgs[0].style.opacity = '1'; svgs[1].style.opacity = '0'; svgs[1].querySelector('g').replaceChildren();
     report();
-    if (o.cycle && !reduceMotion.matches) { prepareNext(); schedule(); }
+    if (fade) {
+      fadingIn = true;
+      requestAnimationFrame(() => { svgs[0].style.opacity = '1'; });
+      const me = seq;
+      setTimeout(() => {
+        if (me !== seq) return;
+        fadingIn = false;
+        if (o.cycle) { prepareNext(); schedule(); }
+      }, o.fadeMs + 50);
+    } else {
+      fadingIn = false;
+      if (o.cycle && !reduceMotion.matches) { prepareNext(); schedule(); }
+    }
   }
 
   let raf = 0;
@@ -227,9 +248,9 @@ export function initMonotileBackground(root, opts = {}) {
     else { sizeSvgs(); extend(); }
   }).observe(document.body);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) schedule(); });
-  reduceMotion.addEventListener('change', start);
+  reduceMotion.addEventListener('change', () => start());
 
-  start();
+  start(true);
   return {
     stats,
     next: () => { clearTimeout(timer); swap(); },

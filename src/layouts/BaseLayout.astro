@@ -1,14 +1,26 @@
 ---
 import '../styles/global.css';
 import '../styles/themes/neutral.css';
+import '../styles/themes/escape-from-ria.css';
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+// One step of the header's navigation trail, after the home link.
+interface Crumb {
+  href: string;
+  label: string;
+  icon?: ImageMetadata;
+}
 
 interface Props {
   title: string;
+  titleLower: string;
   description: string;
   theme?: string;
+  crumbs?: Crumb[];   // steps after the home link; leave out on the home page
 }
 
-const { title, description, theme = 'neutral' } = Astro.props;
+const { title, titleLower, description, theme = 'neutral', crumbs = [] } = Astro.props;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -20,21 +32,34 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
-    {/* [PLACEHOLDER] swap for a real favicon, then remove this comment and the -placeholder file */}
-    <link rel="icon" href="/favicon-placeholder.svg" type="image/svg+xml" />
+    <link rel="icon" href="/T-E-favicon-small.png" type="image/png" />
+    <!-- Grid page transition (home → board game project). Must stay in <head>, not deferred:
+       it draws the cover before the project page's first paint. -->
+    <script is:inline src="/scripts/grid-transition.js"></script>
   </head>
   <body>
     {/* Optional page background (for example <MonotileBackground slot="background" />). */}
     <slot name="background" />
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header>
-      <nav class="wrapper">
-        <a class="site-title" href="/">
-          <img src="/T-E-Logo-small.png" alt="" width="50" height="50" />
-          <span>transplanar emporium</span>
-          </a>
-      </nav>
-    </header>
+      <a class="skip-link" href="#main">Skip to content</a>
+      <header>
+        <nav class="wrapper">
+          <div class="crumbs">
+            <a class="site-title" href="/">
+              <img src="/T-E-Logo-small.png" alt="" width="50" height="50" />
+              <span>transplanar emporium</span>
+              </a>
+              {crumbs.map((crumb, i) => (
+                <>
+                <span class="crumb-sep" aria-hidden="true">→</span>
+                <a class="site-title" href={crumb.href} aria-current={i === crumbs.length - 1 ? 'page' : undefined}>
+                {crumb.icon && <Image src={crumb.icon} alt="" height={50} />}
+                <span>{crumb.label}</span>
+                </a>
+                </>
+              ))}
+          </div>
+        </nav>
+      </header>
     <main id="main">
       <slot />
     </main>
@@ -81,6 +106,15 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     padding-block: 1rem;
   }
 
+  /* The header's navigation trail: home link, then any steps after it, in one row that
+    wraps on narrow screens. */
+  .crumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+  }
+
   .site-title {
     display: inline-flex;
     align-items: center;
@@ -95,7 +129,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     flex-shrink: 0;
   }
 
-  .site-title span {
+  .site-title span,
+  .crumb-sep {
     color: #fff;
     text-shadow:
       -1px -1px 0 #000,  1px -1px 0 #000,

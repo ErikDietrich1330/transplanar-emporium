@@ -1,0 +1,32 @@
+/* Neutral base theme — used by the homepage shell and any project without
+   its own theme yet. Restrained on purpose: the frame, not the art. */
+[data-theme="escape-from-ria"] {
+  --bg: #32302eeb;
+  --card-bg: #32302ee7;
+  --bg-elevated: #fbdeb8d0;
+  --ink: #1c1c1b;
+  --card-ink: #f2e9d8;
+  --ink-muted: #f2e9d8;
+
+  --accent: #2d5a4a;
+  --accent-secondary: #8a8a86;
+
+  --land-desert: #e6af00;
+  --land-forest: #7dc351;
+  --land-jungle: #214c12;
+  --land-mountain: #78206e;
+  --land-prairie: #fff350;
+  --land-snow: #d9d9d9;
+
+  --water: #003b94;
+  --coast: #f2e9d8;
+  --dividers: #0b23e0;
+
+  --font-display: system-ui, sans-serif;
+  --font-body: system-ui, sans-serif;
+
+  --border-style: 1px solid #f2e9d8;
+  --radius: 10px;
+
+  --texture: none;
+}

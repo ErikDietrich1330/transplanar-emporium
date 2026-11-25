@@ -1,0 +1,121 @@
+---
+// Triangle background (one-way animation). Use it through BaseLayout's "background" slot:
+//   <BaseLayout ...><TriangleBackground slot="background" /> ...page content... </BaseLayout>
+//
+// What it does, once per page load: the window fills with triangles in six land Colors (no
+// two neighbours alike). After a hold, the triangles turn to water one at a time, from the
+// window's edges inward, with a coast line along the edge between land and water. Once all
+// have turned, the page background color fades in over everything, and it stays that way
+// until the page is loaded again. The grid stays fixed in the window while the page scrolls.
+//
+// Colors come from the page's theme, as CSS variables:
+//   the six land Colors  - the names in landColors below
+//   --water               - the water color, the center of the range the water varies over
+//   --coast               - the line between land and water
+//   --dividers            - the grid lines
+//   --bg                  - the final cover (the page background)
+//
+// Props (defaults):
+//   landColors   - the six land color variables, in any order (placeholders for now)
+//   lines         - grid lines across the window's longer side (3). The lines run up and down.
+//   bias          - 0 = evenly random turning order; higher = the water closes in more evenly (0.5)
+//   lineWidth     - grid line width in pixels, 0 for none (0.5)
+//   coastWidth    - coast line width in pixels, 0 for none (3)
+//   holdSeconds   - pause before the first triangle turns (4)
+//   fadeSeconds   - how long each triangle takes to turn (2)
+//   gapSeconds    - time between one triangle finishing and the next starting; negative to
+//                   overlap them (0)
+//   coverSeconds  - how long the final cover takes to fade in (4)
+//   hueRange, satRange, lightRange - random water variation either side, in degrees / % / % (5, 5, 5)
+//   lightToEdge   - how much lighter water gets from center to edge, %; negative for darker (30)
+//   satToCenter   - how much more saturated water gets from edge to center, % (100)
+interface Props {
+  landColors?: string[];
+  lines?: number;
+  bias?: number;
+  lineWidth?: number;
+  coastWidth?: number;
+  holdSeconds?: number;
+  fadeSeconds?: number;
+  gapSeconds?: number;
+  coverSeconds?: number;
+  hueRange?: number;
+  satRange?: number;
+  lightRange?: number;
+  lightToEdge?: number;
+  satToCenter?: number;
+}
+const {
+  // [PLACEHOLDER] rename to the theme's land color names.
+  landColors = ['--land-desert', '--land-forest', '--land-jungle', '--land-mountain', '--land-prairie', '--land-snow'],
+  lines = 8,
+  bias = 1,
+  lineWidth = 0.5,
+  coastWidth = 3,
+  holdSeconds = 1,
+  fadeSeconds = 1.5,
+  gapSeconds = -1,
+  coverSeconds = 4,
+  hueRange = 5,
+  satRange = 5,
+  lightRange = 5,
+  lightToEdge = 30,
+  satToCenter = 100,
+} = Astro.props;
+---
+<svg
+  class="triangle-bg"
+  aria-hidden="true"
+  xmlns="http://www.w3.org/2000/svg"
+  data-land-Colors={landColors.join(' ')}
+  data-lines={lines}
+  data-bias={bias}
+  data-line-width={lineWidth}
+  data-coast-width={coastWidth}
+  data-hold-ms={Math.round(holdSeconds * 1000)}
+  data-fade-ms={Math.round(fadeSeconds * 1000)}
+  data-gap-ms={Math.round(gapSeconds * 1000)}
+  data-cover-ms={Math.round(coverSeconds * 1000)}
+  data-hue-range={hueRange}
+  data-sat-range={satRange}
+  data-light-range={lightRange}
+  data-light-to-edge={lightToEdge}
+  data-sat-to-center={satToCenter}
+></svg>
+
+<style>
+  /* Fixed to the window, behind the page content (BaseLayout keeps header, main and footer
+     above it). The script sets its size in pixels. */
+  .triangle-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    display: block;
+    max-width: none;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import { initTriangleBackground } from '../scripts/triangles/background.js';
+  document.querySelectorAll<SVGSVGElement>('svg.triangle-bg').forEach((svg) => {
+    const d = svg.dataset;
+    initTriangleBackground(svg, {
+      landColors: (d.landColors ?? '').split(' ').filter(Boolean),
+      lines: Number(d.lines),
+      bias: Number(d.bias),
+      lineWidth: Number(d.lineWidth),
+      coastWidth: Number(d.coastWidth),
+      holdMs: Number(d.holdMs),
+      fadeMs: Number(d.fadeMs),
+      gapMs: Number(d.gapMs),
+      coverMs: Number(d.coverMs),
+      hueRange: Number(d.hueRange),
+      satRange: Number(d.satRange),
+      lightRange: Number(d.lightRange),
+      lightToEdge: Number(d.lightToEdge),
+      satToCenter: Number(d.satToCenter),
+    });
+  });
+</script>
